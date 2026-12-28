@@ -1,0 +1,26 @@
+
+{
+  "name": "clinic-saas",
+  "private": true,
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "shared": "pnpm --filter @clinic/shared build",
+    "dev": "pnpm shared && pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm shared && pnpm -r typecheck",
+    "lint": "eslint .",
+    "test": "pnpm shared && pnpm -r test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9",
+    "eslint": "^9",
+    "prettier": "^3",
+    "typescript": "~5.9.0",
+    "typescript-eslint": "^8"
+  }
+}
