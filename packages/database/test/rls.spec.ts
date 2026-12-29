@@ -71,14 +71,28 @@ it.each([
   `UPDATE memberships SET status = 'DISABLED' WHERE id = '${ids.memberB}'`,
   `UPDATE roles SET name = 'x' WHERE id = '${ids.roleB}'`,
   `UPDATE roles SET name = 'x' WHERE organization_id IS NULL`,
-  `DELETE FROM locations WHERE id = '${ids.locationB}'`,
-  `DELETE FROM memberships WHERE id = '${ids.memberB}'`,
   `DELETE FROM membership_locations WHERE organization_id = '${B}'`,
   `DELETE FROM roles WHERE id = '${ids.roleB}'`,
   `DELETE FROM roles WHERE organization_id IS NULL`,
   `DELETE FROM role_permissions WHERE role_id = '${ids.roleB}'`,
 ])('Clinic A changes no rows with: %s', async (sql) => {
   expect((await db.asTenant(A, sql)).rowCount).toBe(0);
+});
+
+it.each([
+  `DELETE FROM locations WHERE id = '${ids.locationA}'`,
+  `DELETE FROM locations WHERE id = '${ids.locationB}'`,
+  `DELETE FROM memberships WHERE id = '${ids.memberA}'`,
+  `DELETE FROM memberships WHERE id = '${ids.memberB}'`,
+])('denies hard delete: %s', async (sql) => {
+  await expect(db.asTenant(A, sql)).rejects.toThrow(/permission denied/);
+});
+
+it.each([
+  `UPDATE locations SET is_active = false WHERE id = '${ids.locationA}'`,
+  `UPDATE memberships SET status = 'DISABLED' WHERE id = '${ids.memberA}'`,
+])('allows deactivation in its own clinic: %s', async (sql) => {
+  expect((await db.asTenant(A, sql)).rowCount).toBe(1);
 });
 
 it('reads system roles and its own roles only', async () => {

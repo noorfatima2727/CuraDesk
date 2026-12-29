@@ -1,6 +1,17 @@
 # Clinic SaaS
 
-Multi-tenant clinic appointment management. Current stage: Phase 0 (project setup).
+Multi-tenant clinic appointment management.
+
+## Status
+
+| Stage                                                               | State                                               |
+| ------------------------------------------------------------------- | --------------------------------------------------- |
+| Phase 0: project setup                                              | Complete                                            |
+| Phase 1, Group 1: schema and first migration                        | Complete                                            |
+| Phase 1, Group 2A: restricted role, RLS, security tests             | Complete                                            |
+| Phase 1, Group 2A.1: audit fixes                                    | In review: pending commit, push and CI verification |
+| Phase 1, Group 2B: tenant transaction helper and NestJS integration | Not started                                         |
+| Phase 1, Group 2C: two-clinic seed and end-to-end checks            | Not started                                         |
 
 ## Prerequisites
 
@@ -15,7 +26,8 @@ pnpm install
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-`.env` holds local settings. Never commit it. The sample password is for local use only.
+`.env` holds local settings. Never commit it. Set `APP_DB_PASSWORD` (16+ characters) and use
+the same value inside `DATABASE_URL`. The sample values are for local use only.
 
 ## Database
 
@@ -29,7 +41,17 @@ docker compose stop
 `docker compose down -v` deletes the database data. Changing the database user or
 password in `.env` has no effect on an existing volume.
 
-The application does not connect to the database until Phase 1.
+Then, with the database running:
+
+```powershell
+pnpm --filter @clinic/database migrate:deploy    # apply migrations (owner account)
+pnpm --filter @clinic/database db:app-password   # set the clinic_app password
+pnpm --filter @clinic/database db:check          # connect as clinic_app
+```
+
+Never edit an applied migration; add a new one. Every new table needs `ENABLE` and
+`FORCE ROW LEVEL SECURITY`, explicit grants and policies. The API does not use the
+database yet.
 
 ## Development
 
@@ -51,6 +73,7 @@ pnpm test
 pnpm build
 pnpm format
 pnpm format:check
+pnpm --filter @clinic/database test:integration   # needs Docker running
 ```
 
 ## Structure
@@ -59,7 +82,8 @@ pnpm format:check
 apps/api          NestJS API
 apps/web          React + Vite frontend
 packages/shared   Zod schemas and types used by both
+packages/database Prisma schema, migrations and database security tests
 .github/workflows CI
 ```
 
-CI needs `pnpm-lock.yaml`, so commit it after the first install.
+CI runs the checks and security tests, and applies the migrations to a fresh PostgreSQL.

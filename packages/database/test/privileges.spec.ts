@@ -25,12 +25,32 @@ it('clinic_app has no elevated attributes, memberships or owned objects', async 
   });
 });
 
+// Any public table except Prisma's own bookkeeping must enable and force RLS.
+const unprotectedTables = `
+  SELECT relname FROM pg_class
+  WHERE relnamespace = 'public'::regnamespace AND relkind IN ('r', 'p')
+    AND relname <> '_prisma_migrations'
+    AND NOT (relrowsecurity AND relforcerowsecurity)
+  ORDER BY relname`;
+
 it('every application table enables and forces RLS', async () => {
-  const { rows } = await db.owner.query(`
-    SELECT count(*)::int AS n FROM pg_class
-    WHERE relnamespace = 'public'::regnamespace AND relkind = 'r'
-      AND relrowsecurity AND relforcerowsecurity`);
-  expect(rows[0].n).toBe(8);
+  expect((await db.owner.query(unprotectedTables)).rows).toEqual([]);
+});
+
+it.each([
+  ['without RLS', ''],
+  ['enabled but not forced', 'ALTER TABLE future_table ENABLE ROW LEVEL SECURITY'],
+  ['forced but not enabled', 'ALTER TABLE future_table FORCE ROW LEVEL SECURITY'],
+])('the RLS check catches a new table %s', async (_label, alter) => {
+  await db.owner.query('BEGIN');
+  try {
+    await db.owner.query('CREATE TABLE future_table (id int)');
+    if (alter) await db.owner.query(alter);
+    const { rows } = await db.owner.query(unprotectedTables);
+    expect(rows).toEqual([{ relname: 'future_table' }]);
+  } finally {
+    await db.owner.query('ROLLBACK');
+  }
 });
 
 it.each([

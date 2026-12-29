@@ -3,9 +3,7 @@ import { PrismaClient } from './generated/prisma/client';
 
 export * from './generated/prisma/client';
 
-export function createPrismaClient(
-  connectionString: string,
-): PrismaClient {
+export function createPrismaClient(connectionString: string): PrismaClient {
   const adapter = new PrismaPg({ connectionString });
 
   return new PrismaClient({ adapter });
