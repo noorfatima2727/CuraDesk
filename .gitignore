@@ -3,6 +3,10 @@ dist/
 coverage/
 *.tsbuildinfo
 *.log
+
 .env
 .env.*
 !.env.example
+
+# Generated Prisma Client
+packages/database/src/generated/
