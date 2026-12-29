@@ -14,12 +14,14 @@
   "scripts": {
     "generate": "prisma generate",
     "build": "pnpm generate && tsc -p tsconfig.json",
-    "typecheck": "pnpm generate && tsc -p tsconfig.json --noEmit",
+    "typecheck": "pnpm generate && tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
     "validate": "prisma validate",
     "format": "prisma format",
     "migrate:dev": "prisma migrate dev",
     "migrate:deploy": "prisma migrate deploy",
-    "db:check": "node dist/check.js"
+    "db:check": "node dist/check.js",
+    "db:app-password": "pnpm build && node dist/set-app-password.js",
+    "test:integration": "jest --runInBand"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
@@ -27,9 +29,29 @@
     "pg": "8.23.1"
   },
   "devDependencies": {
+    "@testcontainers/postgresql": "^12.2.4",
+    "@types/jest": "^30",
     "@types/node": "^26",
     "@types/pg": "8.23.1",
+    "jest": "^30",
     "prisma": "7.10.1",
+    "testcontainers": "^12.2.4",
+    "ts-jest": "^29.4.16",
     "typescript": "~5.9.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "roots": [
+      "<rootDir>/test"
+    ],
+    "testTimeout": 180000,
+    "transform": {
+      "^.+\\.ts$": [
+        "ts-jest",
+        {
+          "tsconfig": "tsconfig.test.json"
+        }
+      ]
+    }
   }
 }

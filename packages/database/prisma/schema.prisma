@@ -109,7 +109,7 @@ model Membership {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   user         User         @relation(fields: [userId], references: [id], onDelete: Restrict)
-  role         Role         @relation("MembershipRole", fields: [roleScopeId, roleId], references: [scopeId, id], onDelete: Restrict)
+  role         Role         @relation("MembershipRole", fields: [roleScopeId, roleId], references: [scopeId, id], onDelete: Restrict, onUpdate: Restrict)
 
   locations MembershipLocation[] @relation("MembershipLocationMembership")
 
